@@ -10,6 +10,9 @@ on:
       - 'docs/firewall/**'
       - 'frontend/public/llms.txt'
 
+permissions:
+  contents: read
+
 jobs:
   markdown:
     name: Firewall reference integrity

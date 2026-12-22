@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a reproducible bug or unexpected behavior
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug! Do **not** include real RouterOS credentials, tokens, private IPs, or production router exports. Use fictional or sanitized data only.
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem description
+      description: A clear summary of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, inputs, or steps to reproduce the behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen instead.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node.js version, OS, RouterOS version (if relevant).
+      placeholder: e.g. Node 24, Ubuntu 24.04, RouterOS 7.x
+    validations:
+      required: false
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: I confirmed this report contains no secrets, credentials, or private router data.
+          required: true

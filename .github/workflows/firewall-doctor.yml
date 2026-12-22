@@ -12,6 +12,9 @@ on:
       - 'tools/firewall-doctor.js'
       - 'tools/firewall-doctor.test.js'
 
+permissions:
+  contents: read
+
 jobs:
   doctor:
     runs-on: ubuntu-latest

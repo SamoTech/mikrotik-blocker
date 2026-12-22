@@ -1,0 +1,23 @@
+{
+  "id": "firewall.fasttrack-bypass",
+  "title": "FastTrack ordering and traffic-control bypass",
+  "domain": "ip.firewall.filter",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/firewall-and-quality-of-service/connection-tracking/",
+    "title": "Connection tracking - RouterOS Manual",
+    "section": "FastTrack",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Ensure FastTrack rules are followed by an established/related accept rule and document features bypassed by the fast path.",
+  "evidence": [
+    "MikroTik documents that packets taking the FastTrack path bypass the firewall, simple queues, global queue trees, IPsec, and mangle packet marking.",
+    "Not all packets of a FastTracked connection take the fast path, so an established/related accept rule should follow fasttrack-connection."
+  ],
+  "severity": "low",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: warns on FastTrack bypass caveats"
+  ],
+  "lastVerified": "2026-12-22"
+}

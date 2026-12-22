@@ -1,0 +1,23 @@
+{
+  "id": "system.remote-logging",
+  "title": "Remote syslog forwarding for auditability",
+  "domain": "system.logging",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/diagnostics-monitoring-and-troubleshooting/log/",
+    "title": "Log - RouterOS Manual",
+    "section": "Send the log to a syslog server",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Encourage forwarding critical, error, and account events to a remote syslog or CEF collector beyond volatile memory logs.",
+  "evidence": [
+    "RouterOS /system/logging rules can send topic-filtered events to memory, disk, console, or a remote syslog/CEF server.",
+    "Remote forwarding preserves login and error events even if local memory buffers wrap or the router restarts."
+  ],
+  "severity": "informational",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: notes absence of remote logging when logging rules exist"
+  ],
+  "lastVerified": "2026-12-22"
+}

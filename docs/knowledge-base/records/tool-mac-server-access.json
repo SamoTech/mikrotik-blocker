@@ -1,0 +1,23 @@
+{
+  "id": "tool.mac-server-access",
+  "title": "MAC server Layer-2 management access",
+  "domain": "tool.mac-server",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/management-tools/mac-server/",
+    "title": "MAC server - RouterOS Manual",
+    "section": "Transport",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Flag MAC Telnet or MAC WinBox configurations allowing all interfaces instead of trusted management interfaces.",
+  "evidence": [
+    "MAC Telnet, MAC WinBox, and MAC ping are received directly from the interface over Layer 2 using UDP port 20561 inside Ethernet frames.",
+    "Because the MAC server takes frames directly from the interface, IP firewall rules do not stop them."
+  ],
+  "severity": "high",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags unrestricted MAC server access"
+  ],
+  "lastVerified": "2026-12-22"
+}

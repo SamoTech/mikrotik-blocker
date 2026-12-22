@@ -1,0 +1,23 @@
+{
+  "id": "ip.proxy-socks-exposure",
+  "title": "Web proxy and SOCKS proxy exposure",
+  "domain": "ip.proxy",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/network-management/socks/",
+    "title": "SOCKS - RouterOS Manual",
+    "section": "Summary",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Flag enabled HTTP proxy or SOCKS proxy services so operators verify ACLs and firewall protection against open-proxy abuse.",
+  "evidence": [
+    "RouterOS proxy and SOCKS services relay client connections on the router's interfaces and must be restricted via ACLs and firewall rules.",
+    "Exposed proxy or SOCKS servers can allow unauthorized relaying of traffic through the router."
+  ],
+  "severity": "high",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags enabled proxy or SOCKS services"
+  ],
+  "lastVerified": "2026-12-22"
+}

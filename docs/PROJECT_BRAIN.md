@@ -71,11 +71,10 @@ The repository contains deterministic foundations for the configuration parser a
 
 Important distinctions:
 
-- PRs #2–#6 are already merged and provide the capability, inventory, targeting, integrity, and fleet-snapshot prerequisites. PR #7 remains open and proposes fleet-wide audit; its branch-head feature is not part of `main` until merged.
-- Treat current PR #7 as the remaining fleet-audit increment. Recheck its current head SHA, exact-head CI/tooling results, Vercel status, and mergeability before any merge.
-- The repository has focused tooling tests in `tools/`; `.github/workflows/tooling.yml` invokes many of them. `.github/workflows/ci.yml` checks selected API syntax and builds the frontend. Verify actual workflow triggers and run results before claiming coverage for a PR.
-- The branch listing showed `main` as unprotected. Verify repository settings directly before assuming mandatory checks or review do or do not exist through other settings.
-- There are both `api/` and `backend/` Node projects. Establish ownership, deployment, authentication, CORS, secrets handling and parity before consolidating or adding endpoints.
+- PRs #2–#13 are merged on `main`, providing capability, inventory, targeting, integrity, fleet-snapshot, fleet-audit, semantic drift, and Action release automation foundations.
+- The repository has focused tooling tests in `tools/`; `.github/workflows/tooling.yml` runs all `tools/*.test.js` suites plus KB and manifest validators. `.github/workflows/ci.yml` checks all `api/*.js` syntax and builds the frontend.
+- `main` branch protection was observed as disabled (`protected: false`); enable rulesets/required checks in GitHub settings manually.
+- Ownership between `api/` (Vercel production serverless API) and `backend/` (optional local/Docker companion server with fail-closed push guard) is documented in `docs/API_OWNERSHIP.md`.
 - README and ROADMAP describe a larger management product than the repository’s short public description. Keep positioning and current capability labels synchronized.
 
 This is an initial repository review, not a complete code audit. Inspect actual implementation and current CI evidence before declaring a security issue or test failure confirmed.

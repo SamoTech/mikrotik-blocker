@@ -10,6 +10,9 @@ on:
       - 'schemas/**'
       - 'tools/*manifest*'
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest

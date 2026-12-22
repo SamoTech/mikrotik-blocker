@@ -1,2 +1,29 @@
-# SamoTech maintainer review is requested for all changes.
+# SamoTech maintainer review is required for all changes.
 * @SamoTech
+
+# Governance, CI/CD, and security-sensitive files
+/.github/ @SamoTech
+/.github/workflows/ @SamoTech
+/.github/CODEOWNERS @SamoTech
+/.github/dependabot.yml @SamoTech
+
+# Deployment, container, and GitHub Action definitions
+/action.yml @SamoTech
+/docker-compose.yml @SamoTech
+/vercel.json @SamoTech
+/frontend/vercel.json @SamoTech
+/frontend/nginx.conf @SamoTech
+/backend/Dockerfile @SamoTech
+/frontend/Dockerfile @SamoTech
+
+# Dependencies and lockfiles
+/api/package.json @SamoTech
+/backend/package.json @SamoTech
+/frontend/package.json @SamoTech
+
+# Core API, backend, CLI, schemas, and tooling
+/api/ @SamoTech
+/backend/ @SamoTech
+/cli/ @SamoTech
+/schemas/ @SamoTech
+/tools/ @SamoTech

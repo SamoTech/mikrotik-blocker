@@ -1,0 +1,25 @@
+name: Documentation improvement
+description: Fix inaccurate docs, broken links, or add setup/usage guidance
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: File or section
+      description: Which document or section needs updating?
+      placeholder: e.g. README.md or docs/firewall/...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What needs to be improved?
+      description: Describe what is missing, unclear, or outdated.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording (optional)
+    validations:
+      required: false

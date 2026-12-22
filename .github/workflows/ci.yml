@@ -34,6 +34,12 @@ jobs:
       - name: Syntax check — health.js
         run: node --check health.js
 
+      - name: Syntax check — doctor.js
+        run: node --check doctor.js
+
+      - name: Syntax check — remediate.js
+        run: node --check remediate.js
+
   # ── Frontend: build test ────────────────────────────────────
   frontend:
     name: Frontend (Vite build)

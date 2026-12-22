@@ -187,6 +187,10 @@ function createDriftReport(snapshot, desired, options = {}) {
   return Object.freeze(report);
 }
 
+function isNonNegativeInt(value) {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
 function validateDriftReport(report, expected = {}) {
   const errors = [];
   if (!report || typeof report !== 'object' || Array.isArray(report)) {
@@ -195,16 +199,68 @@ function validateDriftReport(report, expected = {}) {
   if (report.schema_version !== SCHEMA_VERSION) errors.push('Unsupported drift report schema.');
   if (report.read_only !== true || report.mutation_enabled !== false) errors.push('Drift report must be read-only with mutation disabled.');
   if (report.reconciliation_executable !== false) errors.push('Drift report must not contain an executable reconciliation plan.');
-  if (!Array.isArray(report.items) || !report.summary || typeof report.summary !== 'object') errors.push('Drift report items and summary are required.');
+  if (typeof report.snapshot_fingerprint !== 'string' || !report.snapshot_fingerprint.trim()) errors.push('Drift snapshot fingerprint is required.');
+  if (typeof report.desired_fingerprint !== 'string' || !report.desired_fingerprint.trim()) errors.push('Drift desired-state fingerprint is required.');
+  if (!report.normalization || typeof report.normalization !== 'object' || Array.isArray(report.normalization)) {
+    errors.push('Drift report normalization metadata is required.');
+  }
+  const evaluatedAtMs = report.evaluated_at === null || report.evaluated_at === undefined
+    ? NaN
+    : (typeof report.evaluated_at === 'string' ? Date.parse(report.evaluated_at) : NaN);
+  if (report.evaluated_at !== null && !Number.isFinite(evaluatedAtMs)) {
+    errors.push('Drift report evaluated_at must be null or a valid timestamp.');
+  }
+  if (!Array.isArray(report.items) || !report.summary || typeof report.summary !== 'object' || Array.isArray(report.summary)) {
+    errors.push('Drift report items and summary are required.');
+  }
   if (expected.snapshot_fingerprint !== undefined && report.snapshot_fingerprint !== expected.snapshot_fingerprint) errors.push('Drift snapshot fingerprint mismatch.');
   if (expected.desired_fingerprint !== undefined && report.desired_fingerprint !== expected.desired_fingerprint) errors.push('Drift desired-state fingerprint mismatch.');
   if (Array.isArray(report.items)) {
     try { assertNoSecrets(report.items); } catch (error) { errors.push(error.message); }
+    const allowedClasses = new Set(['expected_variance', 'unknown', 'operational_drift', 'security_relevant_drift']);
+    const counts = { expected_variance: 0, unknown: 0, operational_drift: 0, security_relevant_drift: 0 };
+    let previousId = null;
     for (const item of report.items) {
-      if (!item || typeof item.classification !== 'string' ||
-          !['expected_variance', 'unknown', 'operational_drift', 'security_relevant_drift'].includes(item.classification)) {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id.trim()) {
+        errors.push('Drift item requires a non-empty string id.');
+        break;
+      }
+      if (previousId !== null && previousId.localeCompare(item.id) > 0) {
+        errors.push('Drift items must be in canonical ID order.');
+        break;
+      }
+      previousId = item.id;
+      if (typeof item.classification !== 'string' || !allowedClasses.has(item.classification)) {
         errors.push('Drift item classification is invalid.');
         break;
+      }
+      counts[item.classification] += 1;
+      if (item.classification === 'expected_variance') {
+        const variance = item.expected_variance;
+        const expiresAtMs = variance && typeof variance.expires_at === 'string' ? Date.parse(variance.expires_at) : NaN;
+        if (!variance || typeof variance !== 'object' ||
+            typeof variance.reason !== 'string' || !variance.reason.trim() ||
+            typeof variance.approval_ref !== 'string' || !variance.approval_ref.trim() ||
+            !Number.isFinite(expiresAtMs)) {
+          errors.push('Expected variance item requires reason, approval_ref, and a valid expires_at timestamp.');
+        } else if (Number.isFinite(evaluatedAtMs) && expiresAtMs <= evaluatedAtMs) {
+          errors.push('Expected variance item is expired at report evaluated_at.');
+        }
+      }
+    }
+    if (report.summary && typeof report.summary === 'object' && !Array.isArray(report.summary)) {
+      if (!isNonNegativeInt(report.summary.actual_resources) ||
+          !isNonNegativeInt(report.summary.desired_resources) ||
+          !isNonNegativeInt(report.summary.benign_normalization) ||
+          !isNonNegativeInt(report.summary.conflicts)) {
+        errors.push('Drift report summary resource/conflict counts must be non-negative integers.');
+      }
+      if (report.summary.total_items !== report.items.length ||
+          report.summary.expected_variance !== counts.expected_variance ||
+          report.summary.unknown !== counts.unknown ||
+          report.summary.operational_drift !== counts.operational_drift ||
+          report.summary.security_relevant_drift !== counts.security_relevant_drift) {
+        errors.push('Drift report summary does not match item classifications.');
       }
     }
   }
@@ -220,6 +276,8 @@ function validateDriftReport(report, expected = {}) {
 
 module.exports = {
   SCHEMA_VERSION,
+  SECRET_KEYS,
+  assertNoSecrets,
   validateDesiredState,
   createDriftReport,
   validateDriftReport,

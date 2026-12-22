@@ -76,3 +76,27 @@ jobs:
           name: frontend-build
           path: frontend/dist
           retention-days: 7
+
+  dependency-audit:
+    name: Dependency audit (${{ matrix.directory }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        directory: [backend, api]
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: npm install --package-lock-only --ignore-scripts
+      - run: npm audit --audit-level=high
+      - if: matrix.directory == 'backend'
+        run: node -e "require('node:assert').strictEqual(require('dns'), require('node:dns'))"

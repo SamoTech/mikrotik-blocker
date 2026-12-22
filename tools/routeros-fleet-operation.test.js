@@ -23,7 +23,7 @@ assert.deepStrictEqual(plan.targets.map(t => t.router_id), [...targetIds].sort()
 assert.strictEqual(validateFleetOperationPlan(plan, fleet).valid, true);
 const reversed = createFleetOperationPlan(fleet, { operation: 'snapshot', target_router_ids: [...targetIds].reverse() });
 assert.strictEqual(reversed.fingerprint, plan.fingerprint);
-assert.throws(() => createFleetOperationPlan(fleet, { operation: 'snapshot', target_router_ids: [targetIds[0]] }), /explicit non-empty/);
+assert.throws(() => createFleetOperationPlan(fleet, { operation: 'snapshot', target_router_ids: [] }), /explicit non-empty/);
 assert.throws(() => createFleetOperationPlan(fleet, { operation: 'write', target_router_ids: targetIds }), /Unsupported fleet operation/);
 assert.throws(() => createFleetOperationPlan(fleet, { operation: 'snapshot', target_router_ids: [targetIds[0], targetIds[0]] }), /Duplicate/);
 assert.throws(() => createFleetOperationPlan(fleet, { operation: 'snapshot', target_router_ids: [...targetIds, 'router:unknown'] }), /does not exist/);

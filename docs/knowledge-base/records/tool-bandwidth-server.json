@@ -1,0 +1,23 @@
+{
+  "id": "tool.bandwidth-server",
+  "title": "Bandwidth test server exposure",
+  "domain": "tool.bandwidth-server",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/diagnostics-monitoring-and-troubleshooting/bandwidth-test/",
+    "title": "Bandwidth test - RouterOS Manual",
+    "section": "Prerequisites",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Flag enabled or unauthenticated /tool/bandwidth-server settings that expose TCP/UDP port 2000+ to resource exhaustion.",
+  "evidence": [
+    "MikroTik documents that the bandwidth test server listens on TCP port 2000 and UDP ports starting at 2000 and is enabled by default.",
+    "An unrestricted or unauthenticated bandwidth test consumes substantial link bandwidth and router CPU."
+  ],
+  "severity": "medium",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags enabled bandwidth-server"
+  ],
+  "lastVerified": "2026-12-22"
+}

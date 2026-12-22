@@ -9,7 +9,10 @@ on:
       - 'schemas/**'
       - 'cli/**'
       - 'docs/knowledge-base/schemas/**'
+      - 'docs/knowledge-base/records/**'
+      - 'docs/configuration/**'
       - 'docs/architecture/**'
+      - 'backend/src/routes/mikrotik-guard.js'
       - 'ROADMAP.md'
   pull_request:
     paths:
@@ -18,7 +21,11 @@ on:
       - 'tools/**'
       - 'schemas/**'
       - 'cli/**'
+      - 'docs/knowledge-base/schemas/**'
+      - 'docs/knowledge-base/records/**'
+      - 'docs/configuration/**'
       - 'docs/architecture/**'
+      - 'backend/src/routes/mikrotik-guard.js'
       - 'ROADMAP.md'
 
 jobs:
@@ -28,15 +35,25 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '24'
       - run: node tools/finding-engine.test.js
+      - run: node tools/validate-knowledge-base.test.js
+      - run: node tools/backend-security.test.js
       - run: node tools/routeros-compiler.test.js
       - run: node tools/routeros-diff.test.js
       - run: node tools/routeros-drift.test.js
+      - run: node tools/routeros-drift-history.test.js
+      - run: node tools/routeros-drift-store.test.js
+      - run: node tools/routeros-freshness.test.js
+      - run: node tools/routeros-reconciliation.test.js
+      - run: node tools/routeros-alerts.test.js
       - run: node tools/routeros-change-set.test.js
       - run: node tools/routeros-snapshot.test.js
       - run: node tools/routeros-fleet-snapshot.test.js
       - run: node tools/routeros-fleet-audit.test.js
+      - run: node tools/routeros-capability-matrix.test.js
+      - run: node tools/routeros-fleet-inventory.test.js
+      - run: node tools/routeros-fleet-operation.test.js
       - run: node tools/routeros-compatibility.test.js
       - run: node tools/routeros-validation-gate.test.js
       - run: node tools/routeros-approval.test.js
@@ -53,6 +70,7 @@ jobs:
       - run: node tools/policy-simulator.test.js
       - run: node tools/routeros-parser.test.js
       - run: node tools/routeros-semantic.test.js
+      - run: node tools/validate-knowledge-base.js
       - run: node tools/validate-manifest.js tools/policy-manifest.example.json
       - run: node tools/routeros-parser.js tools/routeros-fixtures/routeros6-basic.rsc --json
       - run: node tools/routeros-parser.js tools/routeros-fixtures/routeros7-basic.rsc --json

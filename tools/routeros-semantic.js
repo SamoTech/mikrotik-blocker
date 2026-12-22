@@ -17,11 +17,16 @@ const KIND_MAP = [
   [/^\/system\/ntp(?:\/|$)/, 'system.ntp'],
   [/^\/system\/script$/, 'system.script'],
   [/^\/system\/scheduler$/, 'system.scheduler'],
+  [/^\/system\/logging(?:\/|$)/, 'system.logging'],
   [/^\/interface(?:\/|$)/, 'interface'],
   [/^\/ip\/address$/, 'ip.address'],
   [/^\/ip\/dhcp-client$/, 'ip.dhcp-client'],
   [/^\/ip\/dhcp-server$/, 'ip.dhcp-server'],
   [/^\/ip\/dns$/, 'ip.dns'],
+  [/^\/ip\/service$/, 'ip.service'],
+  [/^\/ip\/proxy$/, 'ip.proxy'],
+  [/^\/ip\/socks$/, 'ip.socks'],
+  [/^\/ip\/neighbor\/discovery-settings$/, 'ip.neighbor.discovery'],
   [/^\/ip\/route$/, 'ip.route'],
   [/^\/ip\/firewall\/filter$/, 'firewall.filter'],
   [/^\/ip\/firewall\/nat$/, 'firewall.nat'],
@@ -34,6 +39,8 @@ const KIND_MAP = [
   [/^\/ipv6\/firewall\/filter$/, 'ipv6.firewall.filter'],
   [/^\/ipv6\/firewall\/address-list$/, 'ipv6.firewall.address-list'],
   [/^\/routing\//, 'routing'],
+  [/^\/tool\/mac-server(?:\/|$)/, 'tool.mac-server'],
+  [/^\/tool\/bandwidth-server$/, 'tool.bandwidth-server'],
   [/^\/user$/, 'user'],
   [/^\/user\/group$/, 'user.group'],
   [/^\/certificate$/, 'certificate'],
@@ -108,8 +115,11 @@ function normalize(parsed) {
     const inferredKind = inferKind(originalPath);
     const kind = inferredKind || 'opaque';
     const attrs = canonicalValue(command.attributes || command.attrs || {});
+    const identityAttrs = (command.target && attrs.name === undefined)
+      ? { ...attrs, name: command.target }
+      : attrs;
     const baseIdentity = inferredKind
-      ? resourceIdentity(kind, attrs)
+      ? resourceIdentity(kind, identityAttrs)
       : (command.identity || `opaque:${index}`);
     const occurrence = identityCounts.get(baseIdentity) || 0;
     identityCounts.set(baseIdentity, occurrence + 1);
@@ -133,6 +143,7 @@ function normalize(parsed) {
     };
 
     if (command.verb) resource.verb = command.verb;
+    if (command.target) resource.target = command.target;
     if (ORDER_SENSITIVE.has(kind) || kind === 'opaque') resource.order = index;
 
     resources.push(resource);

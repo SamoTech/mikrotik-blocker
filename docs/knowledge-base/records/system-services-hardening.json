@@ -1,0 +1,23 @@
+{
+  "id": "system.services-hardening",
+  "title": "Management service exposure and IP restrictions",
+  "domain": "ip.service",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/system-information-and-utilities/services/",
+    "title": "Services - RouterOS Manual",
+    "section": "Summary",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Identify unused or unencrypted RouterOS management services and missing source-address restrictions.",
+  "evidence": [
+    "The /ip/service menu controls WinBox, SSH, Telnet, FTP, HTTP (www), HTTPS (www-ssl), API, and API-SSL listeners, including the addresses they accept clients from.",
+    "MikroTik advises disabling unused services and restricting remaining management services to trusted addresses or VPN/management interfaces."
+  ],
+  "severity": "high",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags enabled plaintext management services"
+  ],
+  "lastVerified": "2026-12-22"
+}

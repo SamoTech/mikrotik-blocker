@@ -1,0 +1,23 @@
+{
+  "id": "ip.neighbor-discovery",
+  "title": "Neighbor discovery interface scope",
+  "domain": "ip.neighbor.discovery",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/system-information-and-utilities/neighbor-discovery/",
+    "title": "Neighbor Discovery - RouterOS Manual",
+    "section": "discovery-settings",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Warn when MNDP/CDP/LLDP neighbor discovery is enabled on all interfaces instead of a trusted interface list.",
+  "evidence": [
+    "Neighbor discovery broadcasts device identity and protocol information over Layer 2 using MNDP, CDP, and LLDP.",
+    "Restricting discover-interface-list limits exposure to trusted LAN or management interfaces."
+  ],
+  "severity": "medium",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags unrestricted neighbor discovery"
+  ],
+  "lastVerified": "2026-12-22"
+}

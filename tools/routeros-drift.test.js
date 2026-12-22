@@ -2,7 +2,8 @@
 
 const assert = require('assert');
 const { createSnapshot } = require('./routeros-snapshot');
-const { createDriftReport, validateDriftReport, validateDesiredState } = require('./routeros-drift');
+const { canonicalValue, sha256 } = require('./routeros-semantic');
+const { createDriftReport, validateDriftReport, validateDesiredState, reportFingerprint } = require('./routeros-drift');
 
 const resources = [
   {
@@ -112,5 +113,37 @@ const duplicateReport = createDriftReport(duplicateSnapshot, {
 });
 assert.strictEqual(duplicateReport.summary.unknown, 1);
 assert.strictEqual(duplicateReport.items.some(item => item.classification === 'unknown'), true);
+
+function rehash(value) {
+  const copy = JSON.parse(JSON.stringify(value));
+  copy.id = 'drift:' + sha256(JSON.stringify(canonicalValue({
+    snapshot_fingerprint: copy.snapshot_fingerprint,
+    desired_fingerprint: copy.desired_fingerprint,
+    items: copy.items,
+    summary: copy.summary,
+  }))).slice(0, 20);
+  copy.fingerprint = reportFingerprint(copy);
+  return copy;
+}
+
+const forgedSummary = JSON.parse(JSON.stringify(report));
+forgedSummary.summary.operational_drift = 99;
+assert.strictEqual(validateDriftReport(rehash(forgedSummary)).valid, false);
+
+const forgedExpiredVariance = JSON.parse(JSON.stringify(expectedReport));
+forgedExpiredVariance.evaluated_at = '2026-10-13T00:00:00Z';
+assert.strictEqual(validateDriftReport(rehash(forgedExpiredVariance)).valid, false);
+
+const forgedBadTimestamp = JSON.parse(JSON.stringify(report));
+forgedBadTimestamp.evaluated_at = 'not-a-timestamp';
+assert.strictEqual(validateDriftReport(rehash(forgedBadTimestamp)).valid, false);
+
+const forgedMissingVarianceMeta = JSON.parse(JSON.stringify(expectedReport));
+forgedMissingVarianceMeta.items.find(item => item.classification === 'expected_variance').expected_variance = null;
+assert.strictEqual(validateDriftReport(rehash(forgedMissingVarianceMeta)).valid, false);
+
+const forgedUnsortedItems = JSON.parse(JSON.stringify(report));
+forgedUnsortedItems.items.reverse();
+assert.strictEqual(validateDriftReport(rehash(forgedUnsortedItems)).valid, false);
 
 console.log('routeros-drift.test.js: all tests passed');

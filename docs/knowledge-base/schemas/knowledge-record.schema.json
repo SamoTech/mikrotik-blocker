@@ -37,7 +37,7 @@
         "url": {
           "type": "string",
           "format": "uri",
-          "pattern": "^https://(help\\.)?mikrotik\\.com/.*"
+          "pattern": "^https://((help|manual)\\.)?mikrotik\\.com/.*"
         },
         "title": { "type": "string", "minLength": 1 },
         "section": { "type": "string", "minLength": 1 },

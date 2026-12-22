@@ -1,6 +1,6 @@
 'use strict';
 const { canonicalValue, sha256 } = require('./routeros-semantic');
-const SECRET_KEYS=/(?:password|passwd|secret|private[-_]?key|passphrase|token|credential)/i;
+const SECRET_KEYS=/(?:password|passwd|secret|private[-_]?key|passphrase|token|credential|authorization|cookie|api[-_]?key)/i;
 const SCHEMA_VERSION='1.0.0';
 function redactSecrets(v){if(Array.isArray(v))return v.map(redactSecrets);if(v&&typeof v==='object')return Object.keys(v).sort().reduce((o,k)=>{o[k]=SECRET_KEYS.test(k)?'[REDACTED]':redactSecrets(v[k]);return o},{});return v}
 function assertModel(m){if(!m||typeof m!=='object')throw new TypeError('Semantic model is required');if(!Array.isArray(m.resources))throw new TypeError('Semantic model resources must be an array');if(!Array.isArray(m.diagnostics))throw new TypeError('Semantic model diagnostics must be an array');if(!m.fingerprint||typeof m.fingerprint!=='string')throw new TypeError('Semantic model fingerprint is required')}

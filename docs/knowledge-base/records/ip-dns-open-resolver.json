@@ -1,0 +1,23 @@
+{
+  "id": "ip.dns-open-resolver",
+  "title": "DNS remote requests exposure",
+  "domain": "ip.dns",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/cli-reference/ip/dns/",
+    "title": "dns - RouterOS Manual",
+    "section": "allow-remote-requests",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Detect configurations enabling allow-remote-requests=yes without an obvious input filter rule blocking external UDP/TCP port 53.",
+  "evidence": [
+    "Setting allow-remote-requests=yes makes the router answer DNS queries on UDP and TCP port 53 of its addresses.",
+    "MikroTik documents that port 53 must be restricted to trusted networks so the router does not answer queries from the internet."
+  ],
+  "severity": "high",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags DNS allow-remote-requests without port 53 drop"
+  ],
+  "lastVerified": "2026-12-22"
+}

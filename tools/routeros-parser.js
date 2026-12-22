@@ -131,15 +131,21 @@ function parseCommand(raw, line, sectionPath = '') {
   }
 
   const attributes = {};
-  for (const token of tokens.slice(index + 1)) {
+  const argsAfterVerb = tokens.slice(index + 1);
+  let target = null;
+  if (['set', 'enable', 'disable', 'remove'].includes(verb) && argsAfterVerb.length > 0 &&
+      !argsAfterVerb[0].includes('=') && !argsAfterVerb[0].startsWith('[')) {
+    target = unquote(argsAfterVerb[0]);
+  }
+  for (const token of argsAfterVerb) {
     const eq = token.indexOf('=');
     if (eq <= 0) continue;
     const key = token.slice(0, eq);
     attributes[key] = unquote(token.slice(eq + 1));
   }
 
-  const identity = attributes['.id'] || attributes.name || attributes['list'] || attributes['address'] || null;
-  return {
+  const identity = attributes['.id'] || attributes.name || target || attributes['list'] || attributes['address'] || null;
+  const resource = {
     kind: path ? path.slice(1) : 'opaque',
     path,
     verb,
@@ -152,6 +158,8 @@ function parseCommand(raw, line, sectionPath = '') {
       ? { severity: 'error', code: 'UNTERMINATED_QUOTE', message: 'Unterminated quoted value.', line }
       : null
   };
+  if (target) resource.target = target;
+  return resource;
 }
 
 function detectVersion(text) {
@@ -206,6 +214,7 @@ function parse(text) {
       kind: parsed.kind,
       path: parsed.path,
       verb: parsed.verb,
+      ...(parsed.target ? { target: parsed.target } : {}),
       line: parsed.line,
       attributes: parsed.attributes,
       raw: parsed.raw,

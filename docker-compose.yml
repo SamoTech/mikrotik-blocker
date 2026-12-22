@@ -14,7 +14,10 @@ services:
       - MT_HOST=${MT_HOST:-}
       - MT_USER=${MT_USER:-admin}
       - MT_PASS=${MT_PASS:-}
-      - MT_PORT=${MT_PORT:-8728}
+      - MT_PORT=${MT_PORT:-8729}
+      - MT_TLS=${MT_TLS:-true}
+      - MT_ALLOW_UNSAFE_PUSH=${MT_ALLOW_UNSAFE_PUSH:-false}
+      - MT_PUSH_TOKEN=${MT_PUSH_TOKEN:-}
       - SCHEDULER_INTERVAL_HOURS=${SCHEDULER_INTERVAL_HOURS:-6}
     restart: unless-stopped
 

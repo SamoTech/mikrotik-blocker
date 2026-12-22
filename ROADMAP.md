@@ -399,14 +399,14 @@ Goal: continuously detect divergence between intended and actual configuration.
 Deliverables:
 
 - [ ] Desired-state repository and persistence
-- [ ] Periodic snapshots and freshness/coverage reporting
+- [x] Snapshot freshness and coverage reporting foundation (`tools/routeros-freshness.js`; scheduled polling remains incomplete)
 - [x] Semantic diff engine (shared deterministic diff reused by drift reporting)
 - [x] Read-only drift detection foundation
 - [x] Drift classification foundation (expected variance, unknown, operational, security-relevant)
-- [ ] Drift history
-- [ ] Accept/reject drift and durable acknowledgments
-- [ ] Reconciliation plan
-- [ ] Alert integrations
+- [x] Drift history foundation (read-only hash-chained ledger + atomic JSON file adapter; server DB backend remains incomplete)
+- [x] Accept/reject drift and acknowledgment foundation (time-bounded approval-referenced decisions; UI remains incomplete)
+- [x] Reconciliation plan foundation (non-executable read-only plan artifact)
+- [x] Alert payload formatting foundation (offline Markdown, Telegram text, and webhook JSON; live transport remains incomplete)
 - [ ] Scheduled audits
 
 Core model:

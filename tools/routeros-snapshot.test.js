@@ -16,4 +16,8 @@ const version=validateSnapshot(a,{routeros_major:6});assert.strictEqual(version.
 const malformed=validateSnapshot({schema_version:'1.0.0'});assert.strictEqual(malformed.valid,false);
 assert.strictEqual(Object.isFrozen(a),true);assert.strictEqual(Object.isFrozen(a.snapshot),true);
 const different=createSnapshot({...model,resources:[{...model.resources[0],attributes:{comment:'different'}}]});assert.notStrictEqual(a.snapshot.content_fingerprint,different.snapshot.content_fingerprint);
+const extraSecrets=createSnapshot({...model,resources:[{...model.resources[0],attributes:{comment:'sec',authorization:'Bearer x',cookie:'sid=1',api_key:'k123'}}]});
+assert.strictEqual(extraSecrets.resources[0].attributes.authorization,'[REDACTED]');
+assert.strictEqual(extraSecrets.resources[0].attributes.cookie,'[REDACTED]');
+assert.strictEqual(extraSecrets.resources[0].attributes.api_key,'[REDACTED]');
 console.log('routeros-snapshot.test.js: all tests passed');

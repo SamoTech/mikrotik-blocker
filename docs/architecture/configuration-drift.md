@@ -26,9 +26,22 @@ These classifications do not replace authoritative MikroTik provenance for futur
 
 The report is read-only, has `mutation_enabled: false`, and explicitly sets `reconciliation_executable: false`. It contains no router connector or write path. No automatic reconciliation, router writes, approval, or rollback execution is implemented.
 
+## Drift history and acknowledgments
+
+`tools/routeros-drift-history.js` provides a deterministic, read-only, hash-chained ledger for validated drift reports and explicit `accepted`/`rejected` item acknowledgments:
+
+- Every appended entry re-validates its embedded drift report via `validateDriftReport`, enforces monotonic `recorded_at`, forbids duplicate report fingerprints, and preserves the complete original report evidence.
+- Acknowledgments bind explicitly to an existing `report_id`, `report_fingerprint`, and `item_id` with non-empty `reason`, `actor`, `approval_ref`, and `decided_at`.
+- Accepted acknowledgments require a future `expires_at` timestamp; expired acceptances remain in the ledger and evaluate to `effective_state: "expired"` when queried with an explicit `evaluated_at`.
+- Secret-bearing keys and caller-supplied IDs/hashes are rejected. Integrity verification re-checks semantic invariants so recomputed hashes cannot validate tampered or invalid records.
+
+## CLI
+
+`node cli/mikrotik-blocker.js drift <actual.rsc> <desired.json> [--evaluated-at <iso>] [--json]` runs the offline read-only drift comparison over a RouterOS export and desired-state JSON.
+
 ## Current limitations
 
-- This is a deterministic comparison foundation, not a scheduled service.
-- It does not persist history, provide alert integrations, or offer accept/reject workflows.
+- This is a deterministic in-memory/artifact foundation, not a scheduled service or storage backend.
+- It does not include alert integrations, automated snapshot scheduling, or persistent storage adapters.
 - Benign normalization is handled by the shared semantic diff and is not currently counted as an observed item.
 - Security-relevant classification is based on resource kind only; it does not claim that every change is malicious or high severity.

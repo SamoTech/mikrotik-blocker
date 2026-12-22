@@ -33,4 +33,51 @@ const direct = analyzeModel(model);
 assert.strictEqual(direct.model.fingerprint, model.fingerprint);
 assert.strictEqual(direct.coverage.ipv4, true);
 
+const crossFamily = `/ip firewall filter\nadd chain=input dst-port=22 protocol=tcp action=drop\n/ipv6 firewall filter\nadd chain=input dst-port=22 protocol=tcp action=drop\n`;
+assert.strictEqual(analyze(crossFamily).findings.some(f => f.id === 'SHADOWED_RULE'), false);
+
+const shadowed = `/ip firewall filter\nadd chain=input dst-port=22 protocol=tcp action=drop\nadd chain=input dst-port=22 protocol=tcp action=accept\n`;
+const shadowedFinding = analyze(shadowed).findings.find(f => f.id === 'SHADOWED_RULE');
+assert.ok(shadowedFinding, 'Duplicate same-family rule after drop must be flagged as shadowed.');
+assert.ok(shadowedFinding.evidence.includes('source line 3'), `Expected source line 3 in evidence, got: ${shadowedFinding.evidence}`);
+
+const fs = require('fs');
+const path = require('path');
+const fullAudit = analyze(fs.readFileSync(path.join(__dirname, 'routeros-fixtures', 'routeros7-full-audit.rsc'), 'utf8'));
+const fullIds = new Set(fullAudit.findings.map(f => f.id));
+for (const expectedId of [
+  'INSECURE_SERVICE',
+  'SERVICE_UNRESTRICTED',
+  'DEFAULT_ADMIN_ACTIVE',
+  'DNS_OPEN_RESOLVER',
+  'NEIGHBOR_DISCOVERY_EXPOSED',
+  'MAC_SERVER_EXPOSED',
+  'BANDWIDTH_SERVER_ENABLED',
+  'PROXY_OR_SOCKS_ENABLED',
+  'FASTTRACK_ACCEPT_MISSING',
+  'FASTTRACK_BYPASS_REVIEW',
+  'REMOTE_LOGGING_MISSING',
+]) {
+  assert.ok(fullIds.has(expectedId), `Expected finding ${expectedId} in routeros7-full-audit.rsc`);
+  const f = fullAudit.findings.find(item => item.id === expectedId);
+  assert.ok(f.provenance && f.provenance.source && /^https:\/\/(help|manual)\.mikrotik\.com\//.test(f.provenance.source.url), `Finding ${expectedId} must have official MikroTik provenance`);
+}
+
+const legacyHardened = analyze(fs.readFileSync(path.join(__dirname, 'routeros-fixtures', 'routeros6-legacy.rsc'), 'utf8'));
+const legacyIds = new Set(legacyHardened.findings.map(f => f.id));
+for (const absentId of [
+  'IPV6_COVERAGE',
+  'INSECURE_SERVICE',
+  'SERVICE_UNRESTRICTED',
+  'DEFAULT_ADMIN_ACTIVE',
+  'DNS_OPEN_RESOLVER',
+  'NEIGHBOR_DISCOVERY_EXPOSED',
+  'MAC_SERVER_EXPOSED',
+  'BANDWIDTH_SERVER_ENABLED',
+  'PROXY_OR_SOCKS_ENABLED',
+  'REMOTE_LOGGING_MISSING',
+]) {
+  assert.strictEqual(legacyIds.has(absentId), false, `Hardened fixture should not trigger ${absentId}`);
+}
+
 console.log('Firewall Doctor tests passed');

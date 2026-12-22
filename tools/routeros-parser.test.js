@@ -46,4 +46,9 @@ assert.strictEqual(unknown.diagnostics[0].code, 'UNKNOWN_VERB');
 assert.strictEqual(detectVersion('# version: 6.49.18\n').major, 6);
 assert.strictEqual(detectVersion('# no version here\n').version, 'unknown');
 
+const serviceTarget = parse('/ip service\nset telnet disabled=yes\nset [find name=api] disabled=yes\n');
+assert.strictEqual(serviceTarget.resources[0].target, 'telnet');
+assert.strictEqual(serviceTarget.resources[0].identity, 'telnet');
+assert.strictEqual(serviceTarget.resources[1].target, undefined);
+
 console.log('routeros-parser tests passed');

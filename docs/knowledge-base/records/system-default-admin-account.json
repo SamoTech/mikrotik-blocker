@@ -1,0 +1,23 @@
+{
+  "id": "system.default-admin-account",
+  "title": "Default admin account hygiene",
+  "domain": "user",
+  "source": {
+    "url": "https://manual.mikrotik.com/docs/getting-started/securing-your-router/",
+    "title": "Securing your router - RouterOS Manual",
+    "section": "Change default user name",
+    "lastChecked": "2026-12-22"
+  },
+  "intent": "Flag active default admin user entries so operators replace or disable the predictable default username.",
+  "evidence": [
+    "MikroTik recommends creating a named administrator account with a strong password and disabling the default admin user.",
+    "Using dedicated operator accounts also improves accountability and least-privilege access control."
+  ],
+  "severity": "medium",
+  "confidence": "high",
+  "remediation": "review-only",
+  "tests": [
+    "tools/firewall-doctor.test.js: flags active default admin account"
+  ],
+  "lastVerified": "2026-12-22"
+}

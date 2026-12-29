@@ -7,7 +7,8 @@
 MikroTik Blocker is evolving into a full **MikroTik Configuration Management System**. The existing domain/firewall blocker remains a first-class module while the platform expands into RouterOS configuration intelligence, auditing, safe remediation, configuration-as-code and controlled multi-router management.
 
 **Try it:** https://mikrotik-blocker.vercel.app  
-**Firewall Doctor:** https://mikrotik-blocker.vercel.app/doctor  
+**RouterOS Doctor:** https://mikrotik-blocker.vercel.app/doctor  
+**Drift Checker:** https://mikrotik-blocker.vercel.app/drift  
 **Source:** https://github.com/SamoTech/mikrotik-blocker
 
 ## Canonical Project Roadmap
@@ -50,13 +51,14 @@ The platform is built around five rules:
 
 ## Current Modules
 
-- **Firewall Blocker** — domain/IP/ASN intelligence and RouterOS firewall policy generation.
+- **RouterOS Doctor** (`/doctor`) — audits firewall, plaintext/unrestricted services, default `admin`, DNS open resolver, neighbor discovery, Layer-2 MAC server, bandwidth server, proxy/SOCKS, FastTrack, and remote logging with official MikroTik documentation links, Markdown export, severity filters, and rollback-paired hardening patches (`review.patch.rsc` + `rollback.rsc`).
+- **Read-Only Drift Checker** (`/drift` & `POST /api/drift`) — compares actual `.rsc` exports with complete desired-state JSON, emits non-executable reconciliation plans, and formats PR Markdown, Telegram, and webhook JSON alerts.
+- **Official Knowledge Base** — validated provenance catalog (`docs/knowledge-base/records/`, 11 official `manual.mikrotik.com` / `help.mikrotik.com` records checked in CI via `tools/validate-knowledge-base.js`).
+- **Firewall Blocker** — domain/IP/ASN intelligence and IPv4/IPv6 RouterOS firewall policy generation.
 - **Firewall Recipe Registry** — reusable, tested policy recipes with provenance and compatibility metadata.
-- **Policy Compiler** — intent-to-policy foundations and machine-readable Policy Manifests.
-- **Firewall Doctor** — RouterOS firewall analysis, findings, health scoring and safe remediation artifacts.
-- **Policy Simulator** — policy behavior validation foundation.
-- **RouterOS Reference Layer** — canonical firewall documentation and examples.
-- **CLI** — offline inspection, validation and recipe workflows.
+- **Policy Compiler & Simulator** — intent-to-policy foundations, machine-readable Policy Manifests, and dry-run validation.
+- **CLI** — offline `parse`, `model`, `inspect`, `validate`, `kb validate`, `drift`, `drift-store record`, `reconcile`, `alert`, `freshness`, `dry-run`, and `recipe` workflows.
+- **GitHub Action** — `SamoTech/mikrotik-blocker@v1.0.0` for automated CI audits of sanitized `.rsc` exports.
 
 ## Near-Term Direction
 

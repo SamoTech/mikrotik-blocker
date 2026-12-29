@@ -43,6 +43,9 @@ jobs:
       - name: Syntax check — remediate.js
         run: node --check remediate.js
 
+      - name: Syntax check — drift.js
+        run: node --check drift.js
+
   # ── Frontend: build test ────────────────────────────────────
   frontend:
     name: Frontend (Vite build)
